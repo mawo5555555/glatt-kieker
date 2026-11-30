@@ -335,7 +335,7 @@ document.getElementById("shClose").addEventListener("click",function(){set(0)});
 (function(){
 "use strict";
 window.ls=ls;window.gkLog=gkLog; // fuer engine.js
-var VERSION="1.62",VDATE="27.11.2026";
+var VERSION="1.63",VDATE="30.11.2026";
 var COL=["#1f9d55","#e08a00","#d63a2f"], NAME=["unbedenklich","Vorsicht","Gefahr"], SYM=["✓","!","!!"];
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -1427,9 +1427,9 @@ function gkRoadHd(lat,lon,hd){try{var R=window.gkRouteLL;if(!R||R.pts.length<2)r
 function nmUpdateState(dt){var T=window.gkTesla,R=window.gkRouteLL;if(!T||!R||R.pts.length<2){NM.st=null;return}
   var s=NM.st||(NM.st={d:null,v:0,ll:null,hd:window.gkHeading||0,dir:S&&S.flip?-1:1});
   if(T.ts!==NM.lastTs){NM.lastTs=T.ts;var sn=gkSnap(R,T.lat,T.lon);s.off=sn.off>150;
-    if(window.gkHeading!=null&&!s.off){var rb=gkAt(R,sn.d+20),ra=gkAt(R,sn.d-20),fb=bearing([ra[1],ra[0]],[rb[1],rb[0]]),df=Math.abs(((window.gkHeading-fb)%360+540)%360-180);s.dir=df<90?1:-1}
+    if(s.lastSn!=null&&!s.off&&Math.abs(sn.d-s.lastSn)>25){s.dir=sn.d>s.lastSn?1:-1}else if(window.gkHeading!=null&&!s.off){var rb=gkAt(R,sn.d+20),ra=gkAt(R,sn.d-20),fb=bearing([ra[1],ra[0]],[rb[1],rb[0]]),df=Math.abs(((window.gkHeading-fb)%360+540)%360-180);s.dir=df<90?1:-1}
     s.tv=(T.speed!=null?T.speed:0)/3.6;var age=Math.max(0,Math.min(30,(Date.now()-T.ts)/1000));s.goal=sn.d+s.dir*s.tv*age;s.goalT=performance.now();
-    if(s.d==null||Math.abs(s.goal-s.d)>600)s.d=s.goal;s.tgtLL=[T.lat,T.lon];if(!s.ll)s.ll=[T.lat,T.lon]}
+    s.lastSn=sn.d;if(s.d==null||Math.abs(s.goal-s.d)>300||(s.goal-s.d)*s.dir<-60)s.d=s.goal; /* 1.63: nicht am alten Ort hängen */s.tgtLL=[T.lat,T.lon];if(!s.ll)s.ll=[T.lat,T.lon]}
   var stale=(Date.now()-T.ts)/1000>30,want=stale?0:s.tv;s.v+=(want-s.v)*Math.min(1,dt*(stale?.25:.8));
   if(s.off||!nmDriving()){var f=Math.min(1,dt*1.5);s.ll=[s.ll[0]+(s.tgtLL[0]-s.ll[0])*f,s.ll[1]+(s.tgtLL[1]-s.ll[1])*f];s.hd=gkRoadHd(s.ll[0],s.ll[1],window.gkHeading!=null?window.gkHeading:null)||0;s.d=null;return}
   s.goal+=s.dir*s.v*dt;var nd=s.d+s.v*s.dir*dt+(s.goal-s.d)*Math.min(1,dt*.6);if((nd-s.d)*s.dir>0)s.d=nd; // nie rückwärts
