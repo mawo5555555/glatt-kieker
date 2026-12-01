@@ -335,7 +335,7 @@ document.getElementById("shClose").addEventListener("click",function(){set(0)});
 (function(){
 "use strict";
 window.ls=ls;window.gkLog=gkLog; // fuer engine.js
-var VERSION="1.64",VDATE="30.11.2026";
+var VERSION="1.65",VDATE="30.11.2026";
 var COL=["#1f9d55","#e08a00","#d63a2f"], NAME=["unbedenklich","Vorsicht","Gefahr"], SYM=["✓","!","!!"];
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -730,9 +730,9 @@ function fbShow(){var e=$("fbSt");if(!e)return;var a=fbList().filter(function(x)
   if(!a.length){e.textContent="Noch keine Rückmeldungen. Nach der Fahrt über ⚠ „Glatt“ oder „Nicht glatt“ melden.";return}
   var ok=0,fa=0,ve=0;a.forEach(function(x){if(x.k==="glatt"){if(x.lv>0)ok++;else ve++}else{if(x.lv===0)ok++;else fa++}});
   e.textContent="Deine Rückmeldungen: "+a.length+". Vorhersage passte "+ok+"× ("+Math.round(100*ok/a.length)+" %), Glätte verpasst "+ve+"×, unnötig gewarnt "+fa+"×."}
-function dlg(){
+function dlg(ttl){if(document.querySelector(".rep"))return;
   var b=el("div",{class:"rep"});var c=el("div",{});
-  c.appendChild(el("h2",{class:"sec",text:"Glätte melden"}));
+  c.appendChild(el("h2",{class:"sec",text:ttl||"Glätte melden"}));
   c.appendChild(el("p",{class:"note",text:"Wie war die Strecke? Auch „Nicht glatt“ hilft beim Abgleich mit der Vorhersage. Die Meldung wird mit deinem ungefähren Standort gespeichert."}));
   var st=el("p",{id:"repnote",text:""});c.appendChild(st);
   var g=el("button",{type:"button",class:"go",text:"Glatt"});var s2=el("button",{type:"button",text:"Gestreut"});var fr=el("button",{type:"button",text:"Nicht glatt"});var x=el("button",{type:"button",text:"Abbrechen"});
@@ -751,7 +751,12 @@ function dlg(){
   b.addEventListener("click",function(e){if(e.target===b)b.remove()});
   document.body.appendChild(b);
 }
-$("repBtn").addEventListener("click",dlg);fbShow();
+$("repBtn").addEventListener("click",function(){dlg()});
+/* 1.65: Nach Fahrtende von selbst fragen, wie die Straße war (einmal je Fahrt, bis 2 Std. danach) */
+setInterval(function(){try{if(document.hidden)return;var now=Date.now();
+  if(window.nmDriving&&window.nmDriving()){if(!ls("gk_drv0")||now-+ls("gk_drv")>30*60e3)ls("gk_drv0",now);ls("gk_drv",now);return}
+  var e=+ls("gk_drv")||0,s0=+ls("gk_drv0")||e;if(!e||now-e<3*60e3||now-e>2*3600e3||e-s0<5*60e3||(+ls("gk_ask")||0)>=e)return;
+  ls("gk_ask",now);gkLog("Info","Fahrt beendet, frage nach Straßenzustand");dlg("Fahrt beendet: Wie war die Straße?")}catch(x){}},20000);fbShow();
 function loadReports(){
   if(!repUrl()||!window.gkRepLayer||!S)return;
   var a=S.A,z=S.B;var lat=(a.lat+z.lat)/2,lon=(a.lon+z.lon)/2;
@@ -1375,7 +1380,7 @@ function nmPad(){var tb=$("topbar"),ms=$("mapstatus"),top=(tb?tb.getBoundingClie
   return nmWide()?{top:40,left:690,right:110,bottom:40}:{top:top,left:24,right:66,bottom:bot}}
 function nmOverview(anim){var m=NM.map,R=window.gkRouteLL;if(!m||!R)return;var b=new maplibregl.LngLatBounds();R.pts.forEach(function(p){b.extend([p[1],p[0]])});
   m.setPadding({top:0,bottom:0,left:0,right:0});try{m.fitBounds(b,{padding:nmPad(),maxZoom:15,pitch:0,bearing:0,duration:anim?800:0})}catch(e){}}
-function nmDriving(){var T=window.gkTesla;return !!(T&&Date.now()-T.ts<10*60e3&&(T.speed!=null?T.speed>3:window.gkHeading!=null))}
+window.nmDriving=nmDriving;function nmDriving(){var T=window.gkTesla;return !!(T&&Date.now()-T.ts<10*60e3&&(T.speed!=null?T.speed>3:window.gkHeading!=null))}
 /* Fahrzeug: 3D-Auto (three.js) oder flacher SVG-Marker */
 function nmCarLayer(){var m=NM.map;if(!m||!NM.ready||m.getLayer("gk-car"))return;
   if(typeof THREE==="undefined"){if(!NM.svg){var e=document.createElement("div");e.innerHTML='<svg width="22" height="40" viewBox="0 0 22 40"><ellipse cx="11" cy="21" rx="10" ry="18" fill="rgba(0,0,0,.25)"/><rect x="2" y="2" width="18" height="36" rx="8" fill="#f4f5f7" stroke="#555" stroke-width="1.2"/><rect x="4.5" y="11" width="13" height="15" rx="4" fill="#1d2630"/><rect x="4" y="3" width="4" height="2" rx="1" fill="#ffe9a8"/><rect x="14" y="3" width="4" height="2" rx="1" fill="#ffe9a8"/></svg>';
