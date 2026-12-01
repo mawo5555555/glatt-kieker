@@ -302,7 +302,7 @@ details.opt{padding:0}details.opt>summary{padding:14px;font-weight:700;cursor:po
 <details class="card opt"><summary>Weitere Einstellungen (Tesla, Statistik, Server)</summary>
 <section class="card opt" aria-label="Tesla koppeln"><h2 class="sec">Tesla koppeln</h2><p class="note">Im Tesla: „Code anzeigen“ tippen. Am iPhone den Code unten eingeben, dann hat der Tesla den Schlüssel ohne Tippen.</p><button type="button" id="pairShow">Code anzeigen (im Tesla)</button><p id="pairCode" style="font-size:2rem;font-weight:700;letter-spacing:.2em;margin:8px 0"></p><input id="pairIn" inputmode="numeric" maxlength="6" placeholder="Code vom Tesla" style="width:100%"><button type="button" id="pairSend">Tesla koppeln (am iPhone)</button><p class="note" id="pairSt"></p></section>
 <section class="card opt" aria-label="Tesla"><h2 class="sec">Tesla live</h2><p class="note">Tesla-Link aus der Notiz hier einfügen (ganzer Link oder nur der Schlüssel). Wird nur auf diesem Gerät gespeichert.</p><label class="f" for="rkIn">Link oder Schlüssel</label><input id="rkIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="rkSave">Speichern</button><p class="note" id="rkSt"></p></section>
-<section class="card opt" aria-label="Statistik"><h2 class="sec">Nutzung</h2><label class="note"><input type="checkbox" id="meDev"> Das ist mein Gerät, nicht mitzählen</label><div class="note" id="statSt"></div></section><section class="card opt" aria-label="Kontrolle"><h2 class="sec">Vorhersage-Kontrolle</h2><p class="note" id="calSt">Lade …</p></section>
+<section class="card opt" aria-label="Statistik"><h2 class="sec">Nutzung</h2><label class="note"><input type="checkbox" id="meDev"> Das ist mein Gerät, nicht mitzählen</label><div class="note" id="statSt"></div></section><section class="card opt" aria-label="Kontrolle"><h2 class="sec">Vorhersage-Kontrolle</h2><p class="note" id="calSt">Lade …</p><p class="note" id="fbSt"></p></section>
 <section class="card opt" aria-label="Meldeserver"><h2 class="sec">Meldeserver</h2><p class="note">Adresse des Glätte-Servers, nur auf diesem Gerät gespeichert. Ohne Adresse funktionieren Meldungen nicht.</p><label class="f" for="repUrl">Adresse</label><input type="text" id="repUrl" placeholder="https://…workers.dev"><div class="btnrow"><button type="button" id="repSave">Speichern</button></div></section>
 </details>
 </div></div>
@@ -335,7 +335,7 @@ document.getElementById("shClose").addEventListener("click",function(){set(0)});
 (function(){
 "use strict";
 window.ls=ls;window.gkLog=gkLog; // fuer engine.js
-var VERSION="1.63",VDATE="30.11.2026";
+var VERSION="1.64",VDATE="30.11.2026";
 var COL=["#1f9d55","#e08a00","#d63a2f"], NAME=["unbedenklich","Vorsicht","Gefahr"], SYM=["✓","!","!!"];
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -722,35 +722,43 @@ function drawWx(){
 var repUrl=function(){return (ls("gk_report")||"https://glaettekieker-api.mawo555.workers.dev").replace(/\/+$/,"")};
 $("repUrl").value=repUrl();
 $("repSave").addEventListener("click",function(){ls("gk_report",$("repUrl").value.trim());alert("Gespeichert.")});
+/* 1.64: Rückmeldung nach der Fahrt (glatt / nicht glatt) mit damaliger Warnstufe, Abgleich in "Vorhersage-Kontrolle" */
+function fbLv(){try{return S&&S.segs?worst(0):-1}catch(e){return -1}}
+function fbList(){try{return JSON.parse(ls("gk_fb")||"[]")}catch(e){return []}}
+function fbSave(kind){if(kind==="gestreut")return;var a=fbList();a.push({ts:Date.now(),k:kind,lv:fbLv()});ls("gk_fb",JSON.stringify(a.slice(-300)));gkLog("Bedienung","Rückmeldung "+kind+", Warnstufe "+fbLv());fbShow()}
+function fbShow(){var e=$("fbSt");if(!e)return;var a=fbList().filter(function(x){return x.lv>=0});
+  if(!a.length){e.textContent="Noch keine Rückmeldungen. Nach der Fahrt über ⚠ „Glatt“ oder „Nicht glatt“ melden.";return}
+  var ok=0,fa=0,ve=0;a.forEach(function(x){if(x.k==="glatt"){if(x.lv>0)ok++;else ve++}else{if(x.lv===0)ok++;else fa++}});
+  e.textContent="Deine Rückmeldungen: "+a.length+". Vorhersage passte "+ok+"× ("+Math.round(100*ok/a.length)+" %), Glätte verpasst "+ve+"×, unnötig gewarnt "+fa+"×."}
 function dlg(){
   var b=el("div",{class:"rep"});var c=el("div",{});
   c.appendChild(el("h2",{class:"sec",text:"Glätte melden"}));
-  c.appendChild(el("p",{class:"note",text:"Wo ist es gerade glatt oder gestreut? Die Meldung wird mit deinem ungefähren Standort gespeichert."}));
+  c.appendChild(el("p",{class:"note",text:"Wie war die Strecke? Auch „Nicht glatt“ hilft beim Abgleich mit der Vorhersage. Die Meldung wird mit deinem ungefähren Standort gespeichert."}));
   var st=el("p",{id:"repnote",text:""});c.appendChild(st);
-  var g=el("button",{type:"button",class:"go",text:"Glatt"});var s2=el("button",{type:"button",text:"Gestreut"});var x=el("button",{type:"button",text:"Abbrechen"});
+  var g=el("button",{type:"button",class:"go",text:"Glatt"});var s2=el("button",{type:"button",text:"Gestreut"});var fr=el("button",{type:"button",text:"Nicht glatt"});var x=el("button",{type:"button",text:"Abbrechen"});
   function send(kind){
     if(!repUrl()){st.textContent="Meldeserver ist noch nicht eingerichtet (unter Optionen).";return}
     st.textContent="Standort wird geholt …";
     navigator.geolocation.getCurrentPosition(function(p){
       st.textContent="Wird gesendet …";
-      fetch(repUrl()+"/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lat:p.coords.latitude,lon:p.coords.longitude,kind:kind})})
-        .then(function(r){return r.json()}).then(function(j){if(j.ok){b.remove();setStatus("Danke, Meldung gespeichert.");setTimeout(function(){setStatus("")},4000);loadReports()}else st.textContent="Nicht gespeichert: "+(j.error||"Fehler")})
+      fetch(repUrl()+"/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lat:p.coords.latitude,lon:p.coords.longitude,kind:kind,note:"stufe:"+fbLv()})})
+        .then(function(r){return r.json()}).then(function(j){if(j.ok){fbSave(kind);b.remove();setStatus("Danke, Meldung gespeichert.");setTimeout(function(){setStatus("")},4000);loadReports()}else st.textContent="Nicht gespeichert: "+(j.error||"Fehler")})
         .catch(function(){st.textContent="Keine Verbindung zum Server."});
     },function(){st.textContent="Standort nicht verfügbar. Bitte Ortung erlauben."},{enableHighAccuracy:true,timeout:15000});
   }
-  g.onclick=function(){send("glatt")};s2.onclick=function(){send("gestreut")};x.onclick=function(){b.remove()};
-  c.appendChild(g);c.appendChild(s2);c.appendChild(x);b.appendChild(c);
+  g.onclick=function(){send("glatt")};s2.onclick=function(){send("gestreut")};fr.onclick=function(){send("frei")};x.onclick=function(){b.remove()};
+  c.appendChild(g);c.appendChild(fr);c.appendChild(s2);c.appendChild(x);b.appendChild(c);
   b.addEventListener("click",function(e){if(e.target===b)b.remove()});
   document.body.appendChild(b);
 }
-$("repBtn").addEventListener("click",dlg);
+$("repBtn").addEventListener("click",dlg);fbShow();
 function loadReports(){
   if(!repUrl()||!window.gkRepLayer||!S)return;
   var a=S.A,z=S.B;var lat=(a.lat+z.lat)/2,lon=(a.lon+z.lon)/2;
   fetch(repUrl()+"/reports?lat="+lat+"&lon="+lon+"&r=0.6").then(function(r){return r.json()}).then(function(j){
     window.gkRepLayer.clearLayers();
     (j.reports||[]).forEach(function(r){
-      L.marker([r.lat,r.lon],{icon:L.divIcon({className:"repm",html:'<div style="background:'+(r.kind==="glatt"?"#1e6fd9":"#7a7a7a")+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).bindTooltip((r.kind==="glatt"?"Glatt":"Gestreut")+" gemeldet, "+new Date(r.ts).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})).addTo(window.gkRepLayer);
+      L.marker([r.lat,r.lon],{icon:L.divIcon({className:"repm",html:'<div style="background:'+(r.kind==="glatt"?"#1e6fd9":r.kind==="frei"?"#1f9d55":"#7a7a7a")+'"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).bindTooltip((r.kind==="glatt"?"Glatt":r.kind==="frei"?"Nicht glatt":"Gestreut")+" gemeldet, "+new Date(r.ts).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})).addTo(window.gkRepLayer);
     });
   }).catch(function(){});
 }
