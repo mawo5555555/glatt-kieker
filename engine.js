@@ -62,6 +62,11 @@ var ENSW={"temperature_2m":1,"dew_point_2m":1,"precipitation":1};
    radMax: zusaetzliche Abstrahlung klare windstille Nacht, resMax: Restwaerme am Abend nach sonnigem Tag
    saltH/saltKm: Streusalz-Meldung wirkt so viele Stunden / in diesem Umkreis */
 var EM={on:true,brDay:-0.5,brNight:-1.0,brClear:-0.7,foNight:0.6,foMorn:-0.5,radMax:-0.5,resMax:0.8,saltH:4,saltKm:1.5,osmDays:30};
+/* 1.66: Lernschleife aus Nutzer-Rueckmeldungen (glatt / nicht glatt je Warnstufe). shift = Korrektur der Fahrbahntemperatur (°C):
+   + = weniger warnen (viele Warnungen ohne Glaette), - = mehr warnen (Glaette bei Stufe 0 gemeldet). Erst ab 10 Rueckmeldungen, max ±0,6. */
+var FB={shift:0};
+function fbShift(c){var n1=c.g1+c.f1,s=0;if(n1>=10){var p=c.g1/n1;s=p<0.2?0.6:p<0.35?0.4:p<0.5?0.2:0}
+  var n0=c.g0+c.f0;if(c.g0>=2&&n0>=5&&c.g0/n0>0.15)s-=0.3;return Math.max(-0.6,Math.min(0.6,s))}
 var _MEM=null,MEMS=["_icon_d2","_icon_eu","_ecmwf_ifs025","_gfs_seamless"];
 function gI(h,k,i,def){
   var a=h[k+"_icon_d2"],v=a?a[i]:null;
@@ -121,7 +126,7 @@ function rate(h,i,f){
   return b;
 }
 function rateCore(h,i,f){
-  var t=g(h,"temperature_2m",i,5),td=g(h,"dew_point_2m",i,t-3),surf=g(h,"soil_temperature_0cm",i,t)+(t-gI(h,"temperature_2m",i,t))*0.7+surfAdj(h,i,f),
+  var t=g(h,"temperature_2m",i,5),td=g(h,"dew_point_2m",i,t-3),surf=g(h,"soil_temperature_0cm",i,t)+(t-gI(h,"temperature_2m",i,t))*0.7+surfAdj(h,i,f)+FB.shift,
       rh=g(h,"relative_humidity_2m",i,70),code=g(h,"weather_code",i,0),rain=g(h,"rain",i,0),snow=g(h,"snowfall",i,0),
       cloud=g(h,"cloud_cover",i,100),wind=g(h,"wind_speed_10m",i,5),vis=g(h,"visibility",i,20000),day=g(h,"is_day",i,1);
   var pr=0,s12=0,j;
