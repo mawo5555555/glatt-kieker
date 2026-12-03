@@ -396,7 +396,7 @@ document.getElementById("shClose").addEventListener("click",function(){set(0)});
 (function(){
 "use strict";
 window.ls=ls;window.gkLog=gkLog; // fuer engine.js
-var VERSION="1.74",VDATE="03.12.2026";
+var VERSION="1.75",VDATE="03.12.2026";
 var COL=["#3ddc84","#ffc542","#ff5a5a"], NAME=["unbedenklich","Vorsicht","Gefahr"], SYM=["✓","!","!!"];
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -1441,7 +1441,7 @@ function nmRoute(){
 function nmSat(){var m=NM.map;if(!m||!NM.ready)return;var on=ls("gk_sat")==="1";
   try{if(m.getLayer("gk-sat"))m.removeLayer("gk-sat");if(m.getSource("gk-sat"))m.removeSource("gk-sat");
   if(on){m.addSource("gk-sat",{type:"raster",tileSize:256,maxzoom:19,attribution:"Luftbild © Esri",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"]});
-    m.addLayer({id:"gk-sat",type:"raster",paint:{"raster-opacity":1,"raster-brightness-max":nmDark()?.55:1}},m.getLayer("gkr-glow")?"gkr-glow":undefined)}}catch(e){gkLog("Fehler","Luftbild neue Karte: "+e.message)}}
+    m.addLayer({id:"gk-sat",type:"raster",source:"gk-sat",paint:{"raster-opacity":1,"raster-brightness-max":nmDark()?.55:1}},m.getLayer("gkr-glow")?"gkr-glow":undefined)}}catch(e){gkLog("Fehler","Luftbild neue Karte: "+e.message)}}
 $("satBtn").addEventListener("click",function(){setTimeout(nmSat,0)});
 function nmRadar(){var m=NM.map;if(!m||!NM.ready)return;var on=ls("gk_radar")==="1";
   try{if(m.getLayer("gk-radar"))m.removeLayer("gk-radar");if(m.getSource("gk-radar"))m.removeSource("gk-radar");
