@@ -157,6 +157,18 @@ button.danger{color:var(--bad);border-color:var(--bad)}
 #gknav button{flex:1;min-height:52px!important;padding:6px 2px!important;border:0!important;background:transparent!important;color:#9aa8b5!important;border-radius:20px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;transition:background .35s,color .35s,transform .2s}
 #gknav button.on{background:rgba(255,255,255,.14)!important;color:#fff!important}#gknav button:active{transform:scale(.93)}
 body.sheetopen #gknav{z-index:7;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 4px)}
+/* 1.73: Lesbarkeit Tagmodus – helles, fast deckendes Glas mit dunkler Schrift; Nacht: dunkles Glas mit heller Schrift */
+html:not(.darkmap) #stBtn{box-shadow:0 6px 22px rgba(20,40,60,.22)!important}
+html:not(.darkmap) #stBtn.l0{background:rgba(228,247,236,.94)!important;border-color:#2fb36b!important}
+html:not(.darkmap) #stBtn.l1{background:rgba(255,244,214,.95)!important;border-color:#e0a21c!important}
+html:not(.darkmap) #stBtn.l2{background:rgba(255,229,229,.95)!important;border-color:#e04848!important}
+html:not(.darkmap) #stT,html:not(.darkmap) #stB{color:#10202b!important}html:not(.darkmap) #stS{color:#3b4d5a!important}
+html:not(.darkmap) #gknav{background:rgba(255,255,255,.9)!important;border-color:rgba(20,40,60,.14)!important;box-shadow:0 8px 26px rgba(20,40,60,.2)!important}
+html:not(.darkmap) #gknav button{color:#4a5b68!important}html:not(.darkmap) #gknav button.on{background:rgba(11,110,138,.14)!important;color:#0b4f66!important}
+html:not(.darkmap) #mapctl button{background:rgba(255,255,255,.92)!important;color:#14303f!important;border-color:rgba(20,40,60,.16)!important}
+html:not(.darkmap) #mapctl button.on{background:rgba(79,179,255,.3)!important;border-color:#1b86d1!important}
+html:not(.darkmap) .nmhz{background:rgba(255,255,255,.94);color:#10202b;border-color:rgba(20,40,60,.14)}html:not(.darkmap) .nmhz small{color:#4a5b68}
+.darkmap #stT,.darkmap #stB{color:#f2f6f8!important}.darkmap #stS{color:#b9c8d3!important}
 #mapstatus{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 76px)!important}#optBtn{display:none!important}#stBtn{flex:1}
 #sheet:not(.closed) #sheetBody{animation:gkin .5s cubic-bezier(.2,.9,.3,1) both}@keyframes gkin{from{opacity:0;transform:translateY(14px)}}
 #sheetBody{padding-bottom:84px}
@@ -384,7 +396,7 @@ document.getElementById("shClose").addEventListener("click",function(){set(0)});
 (function(){
 "use strict";
 window.ls=ls;window.gkLog=gkLog; // fuer engine.js
-var VERSION="1.72",VDATE="30.11.2026";
+var VERSION="1.73",VDATE="03.12.2026";
 var COL=["#3ddc84","#ffc542","#ff5a5a"], NAME=["unbedenklich","Vorsicht","Gefahr"], SYM=["✓","!","!!"];
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -1527,7 +1539,7 @@ function nmLoop(ts){if(!NM.map)return;requestAnimationFrame(nmLoop);if(document.
   if((drive||NM.manual)&&NM.follow&&s&&s.ll){var H=m.getContainer().clientHeight;
     if(!nmWasDrive){m.easeTo({center:[s.ll[1],s.ll[0]],zoom:16.3,pitch:55,bearing:s.hd,padding:{top:H*.45,bottom:H*.08,left:0,right:0},duration:1200});nmWasDrive=ts+1300}
     else if(ts>nmWasDrive)m.jumpTo({center:[s.ll[1],s.ll[0]],bearing:s.hd,pitch:55})}
-  else if(nmWasDrive){nmWasDrive=false;nmOverview(true)}
+  else if(nmWasDrive){nmWasDrive=false;if(!NM.userMoved)nmOverview(true)} /* 1.73: nach Nutzer-Bewegung nicht zurückspringen */
 }
 /* Test: Fahrt entlang der Route abspielen (Meldung alle 15 s simulierter Zeit, Zeitraffer f) */
 window.gkSimDrive=function(kmh,f,stop){if(window.gkSimT){clearInterval(window.gkSimT);window.gkSimT=null}if(stop)return "gestoppt";var R=window.gkRouteLL;if(!R)return "keine Route";
