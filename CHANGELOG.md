@@ -1,5 +1,13 @@
 # Änderungen
 
+## Version 1.76 – 06.12.2026
+- Weniger Fehlalarme: Die Strecke gilt erst als „nass“, wenn es wirklich regnet oder schneit (oder dichter Nebel bei Fahrbahn unter −1 °C). Hohe Luftfeuchte allein reicht nicht mehr.
+- Nebel und „Wettermodelle uneinig“ stehen jetzt als Hinweis im Text, färben die Strecke aber nicht mehr gelb oder rot.
+- Die Faustregel „klare Nacht“ ist raus, die Fahrbahnrechnung berücksichtigt die nächtliche Abkühlung schon.
+- Die Gesamtwarnung wird erst gelb, wenn mindestens 2 Abschnitte betroffen sind. Ein einzelner Abschnitt reicht nur bei Rot.
+- Wetterfront warnt nur noch bei herannahendem Niederschlag in Frostnähe, nicht mehr bei reiner Kaltluft.
+- Server: Wächter meldet per Push, wenn die Glätte-Rechnung ausfällt.
+
 ## Version 1.60 – 27.11.2026
 - Neue Karte: Folgen-Knopf zoomt jetzt auch auf das stehende Auto (geneigt), beim Fahren folgt die Karte in Fahrtrichtung.
 - Genauere Fahrbahntemperatur: Brücken (frieren früher) und Waldstücke (nachts etwas wärmer, morgens länger kalt) an der Strecke werden aus OpenStreetMap erkannt und berücksichtigt. Auch klare, windstille Nächte und Restwärme nach sonnigen Tagen fließen ein. Die Werte sind Faustwerte und werden mit den Messungen nachgestellt.

@@ -133,17 +133,22 @@ function rateCore(h,i,f){
   for(j=Math.max(0,i-3);j<=i;j++)pr+=g(h,"precipitation",j,0);
   for(j=Math.max(0,i-11);j<=i;j++)s12+=g(h,"snowfall",j,0);
   var best=[0,"Unauffällig. Fahrbahn ca. "+surf.toFixed(1)+" °C, Luft "+t.toFixed(1)+" °C."];
+  var hint="";
   function up(s,txt){if(s>best[0])best=[s,txt]}
   if([56,57,66,67].indexOf(code)>=0||(rain>0&&surf<=0))up(2,"Gefrierender Regen möglich (Fahrbahn "+surf.toFixed(1)+" °C bei Regen): Glatteisgefahr.");
-  if(surf<=0&&(pr>=0.1||rh>=95))up((surf<=-1&&pr>=0.1)?2:1,"Fahrbahn "+surf.toFixed(1)+" °C und nass: überfrierende Nässe möglich.");
-  if(surf<=0&&surf<=td)up(1,"Fahrbahn "+surf.toFixed(1)+" °C unter Taupunkt "+td.toFixed(1)+" °C: Reifglätte möglich.");
+  /* 1.76: nass nur bei echtem Niederschlag oder Nebelnaesse bei Fahrbahn <= -1 °C (vorher reichte Luftfeuchte >= 95 %) */
+  if(surf<=0&&(pr>=0.1||(rh>=97&&vis<1000&&surf<=-1)))up((surf<=-1&&pr>=0.1)?2:1,"Fahrbahn "+surf.toFixed(1)+" °C und nass: überfrierende Nässe möglich.");
+  if(surf<=0&&surf<td&&wind<=5)up(1,"Fahrbahn "+surf.toFixed(1)+" °C unter Taupunkt "+td.toFixed(1)+" °C: Reifglätte möglich.");
   if(snow>0&&surf<=1)up(1,"Schneefall bei Fahrbahn "+surf.toFixed(1)+" °C: Schneeglätte möglich.");
   if(s12>=5)up(2,"Starker Schneefall ("+s12.toFixed(0)+" cm in 12 h): Schneeglätte.");
-  if(t>=0&&t<=4&&cloud<=25&&wind<=3&&!day&&rh>=85)up(1,"Klare, windschwache Nacht bei "+t.toFixed(1)+" °C: Boden kann überfrieren.");
+  /* 1.76: Faustregel "klare Nacht" entfernt – die Fahrbahnrechnung (surfAdj) enthaelt die Abstrahlung schon */
   var sp=spread(h,i),nc=0,nn=["_icon_d2","_icon_eu","_ecmwf_ifs025","_gfs_seamless"],q,aa;
   for(q=0;q<nn.length;q++){aa=h["temperature_2m"+nn[q]];if(aa&&aa[i]!=null&&aa[i]<=0.5)nc++}
-  if(!_MEM&&sp>=3&&nc>=2&&surf<=1.5&&surf>=-1.5)up(1,"Wettermodelle uneinig (bis "+sp.toFixed(1)+" °C Unterschied), mindestens zwei Modelle sagen Frost, Fahrbahn um "+surf.toFixed(1)+" °C: Glätte nicht auszuschließen.");
-  if(vis<150)up(2,"Sicht unter 150 m: Nebel.");else if(vis<1000)up(1,"Sicht unter 1 km: Nebel.");
+  /* 1.76: nur noch Hinweis, keine Warnstufe */
+  if(!_MEM&&sp>=3&&nc>=2&&surf<=1.5&&surf>=-1.5)hint=("Wettermodelle uneinig (bis "+sp.toFixed(1)+" °C Unterschied), mindestens zwei Modelle sagen Frost, Fahrbahn um "+surf.toFixed(1)+" °C: Glätte nicht ganz auszuschließen.");
+  /* 1.76: Nebel ist ein Hinweis, keine Glaette-Stufe */
+  if(vis<1000)hint=(hint?hint+" ":"")+"Sicht unter "+(vis<150?"150 m":"1 km")+": Nebel.";
+  if(hint&&best[0]<1)best=[0,best[1]+" Hinweis: "+hint];
   return best;
 }
 /* ---- OpenStreetMap: Bruecken- und Waldanteil je Abschnitt (Overpass, 30 Tage gespeichert) ---- */
@@ -284,4 +289,5 @@ function compute(rt,stage){
     });
   });
 }
-function levelAt(d,k){var m=0;d.segs.forEach(function(s){if(s.lv[k]>m)m=s.lv[k]});return m}
+/* 1.76: Strecke erst gelb, wenn mindestens 2 Abschnitte betroffen sind (ein einzelner Abschnitt reicht nur bei Stufe 2) */
+function levelAt(d,k){var m=0,c=0;d.segs.forEach(function(s){if(s.lv[k]>m)m=s.lv[k];if(s.lv[k]>=1)c++});return (m===1&&c<2&&d.segs.length>1)?0:m}
