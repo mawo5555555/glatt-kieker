@@ -1,5 +1,8 @@
 # Änderungen
 
+## Version 1.77 – 09.12.2026
+- Größere Tippflächen (mind. 44 px hoch): Zeitleiste, Schließen-Knopf, Griff, kleine Knöpfe. Die Zeitleisten-Streifen bleiben schmal (viele Stunden auf 390 px); der Regler darüber ist die breite Alternative.
+
 ## Version 1.76 – 06.12.2026
 - Weniger Fehlalarme: Die Strecke gilt erst als „nass“, wenn es wirklich regnet oder schneit (oder dichter Nebel bei Fahrbahn unter −1 °C). Hohe Luftfeuchte allein reicht nicht mehr.
 - Nebel und „Wettermodelle uneinig“ stehen jetzt als Hinweis im Text, färben die Strecke aber nicht mehr gelb oder rot.

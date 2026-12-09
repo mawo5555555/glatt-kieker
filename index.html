@@ -37,7 +37,9 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;min-he
 .row>div{flex:1;min-width:0}
 button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 12px;min-height:46px}
 button.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:10px}
-button.sm{min-height:40px;padding:6px 10px;font-size:.85rem}
+select,#pairIn,.hrs select{min-height:44px!important}
+label:has(input[type=checkbox]),.autorow{min-height:44px;display:flex;align-items:center;gap:8px}
+button.sm{min-height:44px;padding:6px 10px;font-size:.85rem}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .banner{border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
 .banner.l0{background:var(--ok-bg)} .banner.l1{background:var(--warn-bg)} .banner.l2{background:var(--bad-bg)}
@@ -196,7 +198,7 @@ body{padding:0;overflow:hidden}
 #mapctl button{width:46px;padding:0;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #sheet{position:fixed;left:0;right:0;bottom:0;height:92dvh;z-index:5;display:flex;flex-direction:column;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.25);transform:translateY(calc(92dvh - var(--vis,230px)));transition:transform .3s;max-width:640px;margin:0 auto}
 #sheet.drag{transition:none}
-#grip{flex:none;padding:10px 0 8px;touch-action:none;cursor:grab}
+#grip{flex:none;padding:10px 0 8px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 #grip i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
 #sheetBody{flex:1;overflow-y:hidden;padding:0 14px calc(32px + env(safe-area-inset-bottom,0px))}
 #sheet.full #sheetBody{overflow-y:auto}
@@ -240,7 +242,7 @@ body.sheetopen #mapstatus{display:none}
 #optBtn{flex:none;width:86px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.82rem;font-weight:700;box-shadow:0 2px 12px rgba(0,0,0,.3)}
 #optBtn i{font-style:normal;font-size:1.5rem;line-height:1}
 #sheet.closed{box-shadow:none}
-#shClose{position:absolute;top:6px;right:10px;min-height:36px;width:36px;padding:0;border-radius:50%;font-size:1rem;z-index:2}
+#shClose{position:absolute;top:2px;right:6px;min-height:44px;width:44px;padding:0;border-radius:50%;font-size:1rem;z-index:2}
 .tesm{background:none;border:0}
 @media (min-width:900px) and (min-height:560px){
 #topbar{right:auto;width:480px;left:16px;top:calc(max(12px,env(safe-area-inset-top,0px)) + 8px);padding:12px 16px;border-radius:20px}
@@ -271,7 +273,7 @@ body.sheetopen #mapstatus{display:none}
 .legend i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
 /* 1.57 Paket D: Ablesbarkeit */
 #mapstatus{flex-wrap:wrap}
-#tl{flex:1 1 100%;display:flex;gap:2px;height:46px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 6px 20px;box-shadow:0 2px 8px rgba(0,0,0,.3);position:relative}
+#tl{flex:1 1 100%;display:flex;gap:2px;height:72px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 6px 20px;box-shadow:0 2px 8px rgba(0,0,0,.3);position:relative}
 #tl:empty{display:none}
 #tl button{flex:1;min-width:0;min-height:0;padding:0;border:0;border-radius:3px;position:relative;line-height:1;overflow:visible}
 #tl button.day{margin-left:5px}
@@ -396,7 +398,7 @@ document.getElementById("shClose").addEventListener("click",function(){set(0)});
 (function(){
 "use strict";
 window.ls=ls;window.gkLog=gkLog; // fuer engine.js
-var VERSION="1.76",VDATE="06.12.2026";
+var VERSION="1.77",VDATE="09.12.2026";
 var COL=["#3ddc84","#ffc542","#ff5a5a"], NAME=["unbedenklich","Vorsicht","Gefahr"], SYM=["✓","!","!!"];
 var $=function(i){return document.getElementById(i)};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
