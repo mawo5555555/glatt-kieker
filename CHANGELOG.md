@@ -1,5 +1,9 @@
 # Änderungen
 
+## Version 1.78 – 13.12.2026
+- Neu: Bahn-Karte „Straße glatt? Nächste Züge“ (Gransee, Löwenberg, Oranienburg) mit Soll-/Prognosezeit, Gleis und Ausfall (Daten: DB OpenBoards, alle 15 Min über die Energie-App-Action, kein Schlüssel im Browser).
+- Bahn als Glätte-Indiz: Ausfälle/Verspätungen zählen nur bei Frost (≤ 1,5 °) und nur als kleiner Zuschlag zur Wahrscheinlichkeit (+5/+10 %-Punkte), mit sichtbarer Begründung. Die Ampelfarbe ändert sich dadurch nicht.
+
 ## Version 1.77 – 09.12.2026
 - Größere Tippflächen (mind. 44 px hoch): Zeitleiste, Schließen-Knopf, Griff, kleine Knöpfe. Die Zeitleisten-Streifen bleiben schmal (viele Stunden auf 390 px); der Regler darüber ist die breite Alternative.
 
