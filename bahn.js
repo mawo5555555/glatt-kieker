@@ -21,7 +21,7 @@ function evidence(fmin){
 }
 function row(r){
   var late=(r.v||0)>=5,t=r.aus?'<s>'+hm(r.soll)+'</s>':hm(r.soll)+(late?' <b class="bl">'+hm(r.ist)+'</b>':'');
-  return '<li class="'+(r.aus?"bx":"")+'"><span class="bt">'+t+'</span><span class="bn">'+esc(r.l||"Zug")+'</span><span class="bz">'+(r.aus?'<b class="bx2">fällt aus</b> · ':"")+esc(r.z||"")+'</span><span class="bg">'+(r.g?"Gl. "+esc(r.g):"")+'</span></li>'}
+  return '<li class="'+(r.aus?"bx":"")+'"><span class="bt">'+t+'</span><span class="bn">'+esc(r.l||"Zug")+'</span><span class="bz">'+(r.aus?'<b class="bx2">fällt aus</b> · ':"")+esc(/^\d+$/.test(r.z||"")?"":r.z||"")+(r.m&&r.m.length?' <small class="note">('+esc(r.m[0])+')</small>':"")+'</span><span class="bg">'+(r.g?"Gl. "+esc(r.g):"")+'</span></li>'}
 function draw(){
   var box=document.getElementById("bahnCard");if(!box)return;
   if(!D){box.hidden=!fail;if(fail)box.innerHTML='<h2 class="sec">🚆 Bahn · Plan B</h2><p class="note">'+esc(fail)+'</p>';return}

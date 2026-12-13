@@ -1,5 +1,8 @@
 # Änderungen
 
+## Version 1.79 – 13.12.2026
+- Bahn-Karte an die echten DB-Felder angepasst: Zielnamen, Gleisnummern und Betriebsmeldungen (z. B. „Warten auf einen entgegenkommenden Zug“) werden angezeigt.
+
 ## Version 1.78 – 13.12.2026
 - Neu: Bahn-Karte „Straße glatt? Nächste Züge“ (Gransee, Löwenberg, Oranienburg) mit Soll-/Prognosezeit, Gleis und Ausfall (Daten: DB OpenBoards, alle 15 Min über die Energie-App-Action, kein Schlüssel im Browser).
 - Bahn als Glätte-Indiz: Ausfälle/Verspätungen zählen nur bei Frost (≤ 1,5 °) und nur als kleiner Zuschlag zur Wahrscheinlichkeit (+5/+10 %-Punkte), mit sichtbarer Begründung. Die Ampelfarbe ändert sich dadurch nicht.
