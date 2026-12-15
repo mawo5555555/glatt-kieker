@@ -18,6 +18,7 @@ Statische Web-App (HTML, JavaScript, Leaflet). Der Browser ruft direkt ab: Orte 
 - Karte und Orte: © OpenStreetMap-Mitwirkende (ODbL)
 - Routing: OSRM / FOSSGIS
 - Vorab-Übersicht „Kontrollen auf deiner Strecke“: feste Messanlagen © OpenStreetMap-Mitwirkende (ODbL, Abruf über die Overpass-API, täglich per GitHub-Action, abgeleitete Daten in `data/blitzer-vorab.json` ebenfalls unter ODbL); Pressemeldungen der Polizei Brandenburg (RSS, nur Titel, Datum, Link). Reine Planungshilfe vor der Abfahrt: kein Ton, keine Mitteilung, keine Ortung, keine Warnung während der Fahrt.
+- Vorab-Anzeige „Unfälle und Sperrungen auf deiner Strecke“: Meldungen der Autobahn GmbH des Bundes (Autobahn-App-API https://verkehr.autobahn.de/o/autobahn, ohne Schlüssel; ausdrückliche Lizenz nicht ausgewiesen, nur kleiner Auszug mit Namensnennung, ohne Gewähr) und Pressemeldungen der Polizei Brandenburg (RSS, nur Titel, Datum, Link; robots.txt ohne Sperre); Ort-/Straßenabgleich mit © OpenStreetMap-Mitwirkende (ODbL). Abruf alle 3 Std. per GitHub-Action, Ergebnis in `data/verkehr-vorab.json`. Reine Planungshilfe vor der Abfahrt: kein Ton, keine Mitteilung, keine Ortung, keine Warnung während der Fahrt. Nicht genutzt: Mobilithek (Registrierung nötig).
 - Start und Ziel gehen an die Dienste Nominatim und OSRM.
 
 ## Lizenz

@@ -1,0 +1,33 @@
+name: Verkehr Vorab-Anzeige
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verkehr
+  cancel-in-progress: false
+
+jobs:
+  abrufen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Autobahn-API und Polizei-RSS holen
+        run: python blitzer/verkehr_vorab.py
+      - name: Speichern
+        run: |
+          git config user.name "daten-bot"
+          git config user.email "daten-bot@users.noreply.github.com"
+          git add data/verkehr-vorab.json
+          if git diff --cached --quiet; then echo "keine Änderung"; exit 0; fi
+          git commit -m "Verkehr-Vorab-Daten aktualisiert"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break; sleep 5; done

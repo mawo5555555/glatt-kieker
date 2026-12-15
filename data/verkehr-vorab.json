@@ -1,0 +1,79 @@
+{
+ "stand": "2026-12-15T09:15:26Z",
+ "strecke_km": 41.8,
+ "puffer_m": 500,
+ "umfeld_m": 5000,
+ "polizei_tage": 3,
+ "autobahn": {
+  "ok": true,
+  "strecken": 106,
+  "fehler": 0,
+  "treffer": [],
+  "umfeld": [],
+  "umfeld_gesamt": 0
+ },
+ "osm_ok": true,
+ "orte": [
+  "Baumgarten",
+  "Birkhorst",
+  "Birkhorstsiedlung",
+  "Blumenhof",
+  "Buberow",
+  "Das Rote Luch",
+  "Glashütte",
+  "Gransee",
+  "Grundmühle",
+  "Gutengermendorf",
+  "Hoppenrade",
+  "Keller",
+  "Kraatzer Plan",
+  "Krumme Morgen",
+  "Linde",
+  "Lindesee",
+  "Löwenberg",
+  "Margaretenhof",
+  "Mon-Caprice",
+  "Mühlensiedlung",
+  "Nassenheide",
+  "Neuendorf",
+  "Neuhäsen",
+  "Oranienburg",
+  "Reuterwiese",
+  "Rönnebeck",
+  "Sachsenhausen",
+  "Schönermark",
+  "Seemorgen",
+  "Sonnenberg",
+  "Teerofen",
+  "Teschendorf",
+  "Wackerberge"
+ ],
+ "strassen": [
+  "B167",
+  "B273",
+  "B96",
+  "K6509",
+  "K6512",
+  "K6527",
+  "L191",
+  "L211",
+  "L213",
+  "L22",
+  "L222"
+ ],
+ "polizei": [
+  {
+   "titel": "Kontrolle verloren (Gransee)",
+   "link": "https://polizei.brandenburg.de/pressemeldung/kontrolle-verloren/5717461",
+   "datum": "2026-12-14",
+   "zeit": "2026-12-14T00:13:00Z",
+   "kreis": "Oberhavel",
+   "ort": "Gransee",
+   "nahe": [
+    "Gransee"
+   ]
+  }
+ ],
+ "polizei_andere": 3,
+ "polizei_ok": true
+}

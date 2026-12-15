@@ -1,5 +1,10 @@
 # Änderungen
 
+## Version 1.82 – 15.12.2026
+- Neu: Karte „Unfälle und Sperrungen auf deiner Strecke“ unter der Kontrollen-Karte, reine Vorab-Anzeige wie eine Verkehrsmeldung im Radio. Zeigt je Meldung Typ (Unfall, Stau, Sperrung, Baustelle), Straße/Ort, Zeitraum und Quelle mit Link; „Keine Meldungen“, wenn nichts vorliegt; Datenalter und „veraltet“-Markierung (älter als 12 Std.).
+- Quellen: Autobahn-API der Autobahn GmbH (Warnungen, Sperrungen, Baustellen; Korridor 500 m um die Strecke, zusätzlich „in der Nähe“ bis 5 km, z. B. Ausweichstrecken) und Polizei-Brandenburg-RSS (Oberhavel, Ostprignitz-Ruppin; nur Titel, Datum, Link; Stichworte Unfall/Sperrung/Stau, letzte 3 Tage, nur Orte und Straßen an der Strecke, Abgleich mit OpenStreetMap). Daten holt alle 3 Std. eine GitHub-Action (blitzer/verkehr_vorab.py).
+- Bewusst ohne Ton, ohne Mitteilung, ohne Standortabfrage, ohne Live-Warnung unterwegs. Nicht genutzt: Mobilithek/Baustellen Brandenburg (nur mit Registrierung), Geoportal-Baustellendienst (keine offene Schnittstelle gefunden). Alles andere unverändert.
+
 ## Version 1.81 – 15.12.2026
 - Neu: Karte „Kontrollen auf deiner Strecke“ auf der Startansicht, reine Vorab-Übersicht wie eine Radiomeldung. Zeigt feste Blitzer-Anlagen aus OpenStreetMap im 300-m-Korridor um die Pendelstrecke (Lage in km, Ortsname, Tempolimit/Richtung falls im Datensatz) und passende Meldungen der Polizei Brandenburg (Oberhavel, Ostprignitz-Ruppin; nur Titel, Datum, Link). Dazu Links zu Antenne Brandenburg und zum Messstellenatlas Oberhavel.
 - Bewusst ohne Ton, ohne Mitteilung, ohne Standortabfrage und ohne Annäherungswarnung: nichts davon läuft während der Fahrt. Hinweis in der Karte: „Nur zur Planung vor der Abfahrt – keine Warnung während der Fahrt; Anzeige ohne Gewähr; Messungen können jederzeit und überall stattfinden.“
