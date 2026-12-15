@@ -1,5 +1,8 @@
 # Änderungen
 
+## Version 1.80 – 15.12.2026
+- Weniger Fehlalarme: „Nachhall“ (war kurz vorher glatt) hält die Warnung nur noch, solange die Fahrbahn bei höchstens 0 °C liegt (vorher +1 °C). Bei 0 bis +1 °C ist die Fahrbahn nach einem Ereignis meist schon trocken. Rot-Regeln und alle anderen Regeln sind unverändert.
+
 ## Version 1.79 – 13.12.2026
 - Bahn-Karte an die echten DB-Felder angepasst: Zielnamen, Gleisnummern und Betriebsmeldungen (z. B. „Warten auf einen entgegenkommenden Zug“) werden angezeigt.
 

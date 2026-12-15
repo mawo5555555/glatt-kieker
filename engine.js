@@ -278,7 +278,7 @@ function compute(rt,stage){
           var r=raw[k2+2],lvl=r[0],txt=r[1],ixN=Math.max(0,Math.min(times.length-1,start+k2+off));
           if(lvl<1){
             var prev=Math.max(raw[k2][0],raw[k2+1][0]),surf=g(h,"soil_temperature_0cm",ixN,5);
-            if(prev>=1&&surf<=1){lvl=1;txt="Nachhall: vor 1–2 Std. glatt, Fahrbahn noch "+surf.toFixed(1)+" °C.";if(EM.on)r=[r[0],r[1],Math.max(raw[k2][2]||0,raw[k2+1][2]||0)||null]}
+            if(prev>=1&&surf<=0){lvl=1;txt="Nachhall: vor 1–2 Std. glatt, Fahrbahn noch "+surf.toFixed(1)+" °C.";if(EM.on)r=[r[0],r[1],Math.max(raw[k2][2]||0,raw[k2+1][2]||0)||null]}
           }
           s.lv.push(lvl);s.why.push(txt);s.pp.push(r[2]==null?null:r[2]);
         }
