@@ -1,5 +1,10 @@
 # Änderungen
 
+## Version 1.81 – 15.12.2026
+- Neu: Karte „Kontrollen auf deiner Strecke“ auf der Startansicht, reine Vorab-Übersicht wie eine Radiomeldung. Zeigt feste Blitzer-Anlagen aus OpenStreetMap im 300-m-Korridor um die Pendelstrecke (Lage in km, Ortsname, Tempolimit/Richtung falls im Datensatz) und passende Meldungen der Polizei Brandenburg (Oberhavel, Ostprignitz-Ruppin; nur Titel, Datum, Link). Dazu Links zu Antenne Brandenburg und zum Messstellenatlas Oberhavel.
+- Bewusst ohne Ton, ohne Mitteilung, ohne Standortabfrage und ohne Annäherungswarnung: nichts davon läuft während der Fahrt. Hinweis in der Karte: „Nur zur Planung vor der Abfahrt – keine Warnung während der Fahrt; Anzeige ohne Gewähr; Messungen können jederzeit und überall stattfinden.“
+- Daten holt täglich eine GitHub-Action (blitzer/blitzer_vorab.py, Overpass mit Ausweich-Servern und Wiederholung). Quelle: © OpenStreetMap-Mitwirkende (ODbL). Alles andere (Wetter, Warnlogik, Bahn, Einstellungen, Nutzerdaten) unverändert.
+
 ## Version 1.80 – 15.12.2026
 - Weniger Fehlalarme: „Nachhall“ (war kurz vorher glatt) hält die Warnung nur noch, solange die Fahrbahn bei höchstens 0 °C liegt (vorher +1 °C). Bei 0 bis +1 °C ist die Fahrbahn nach einem Ereignis meist schon trocken. Rot-Regeln und alle anderen Regeln sind unverändert.
 

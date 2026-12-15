@@ -17,6 +17,7 @@ Statische Web-App (HTML, JavaScript, Leaflet). Der Browser ruft direkt ab: Orte 
 - Wetterdaten: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), Modelle des Deutschen Wetterdienstes (ICON)
 - Karte und Orte: © OpenStreetMap-Mitwirkende (ODbL)
 - Routing: OSRM / FOSSGIS
+- Vorab-Übersicht „Kontrollen auf deiner Strecke“: feste Messanlagen © OpenStreetMap-Mitwirkende (ODbL, Abruf über die Overpass-API, täglich per GitHub-Action, abgeleitete Daten in `data/blitzer-vorab.json` ebenfalls unter ODbL); Pressemeldungen der Polizei Brandenburg (RSS, nur Titel, Datum, Link). Reine Planungshilfe vor der Abfahrt: kein Ton, keine Mitteilung, keine Ortung, keine Warnung während der Fahrt.
 - Start und Ziel gehen an die Dienste Nominatim und OSRM.
 
 ## Lizenz

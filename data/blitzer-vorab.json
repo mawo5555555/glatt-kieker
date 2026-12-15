@@ -1,0 +1,24 @@
+{
+ "stand": "2026-12-15T08:30:47Z",
+ "strecke_km": 41.8,
+ "puffer_m": 300,
+ "osm": {
+  "ok": true,
+  "datenstand": "2026-05-31T22:37:44Z",
+  "treffer": [
+   {
+    "id": 8348187094,
+    "lat": 52.8096,
+    "lon": 13.22497,
+    "km": 34.4,
+    "abstand_m": 0,
+    "ort": "Nassenheide",
+    "limit": null,
+    "richtung": null,
+    "name": null
+   }
+  ]
+ },
+ "polizei": [],
+ "polizei_ok": true
+}
