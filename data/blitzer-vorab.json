@@ -1,10 +1,10 @@
 {
- "stand": "2026-12-15T08:30:47Z",
+ "stand": "2026-12-15T08:34:16Z",
  "strecke_km": 41.8,
  "puffer_m": 300,
  "osm": {
   "ok": true,
-  "datenstand": "2026-05-31T22:37:44Z",
+  "datenstand": "2026-12-15T08:33:35Z",
   "treffer": [
    {
     "id": 8348187094,
