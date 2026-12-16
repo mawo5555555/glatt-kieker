@@ -1,7 +1,7 @@
 // Service Worker: App-Hülle aus dem Cache, Daten immer frisch aus dem Netz
-const V="gk-1.82",LIB="gk-lib-1",SHELL=["./","index.html","engine.js","bahn.js","blitzer.js","verkehr.js","manifest.webmanifest","icon-192.png","models/auto.glb","models/tesla-m3.png"];
+const P="glatt-kieker-",V=P+"1.82-c2",LIB="gk-lib-1",SHELL=["./","index.html","engine.js","bahn.js","blitzer.js","verkehr.js","manifest.webmanifest","icon-192.png","models/auto.glb","models/tesla-m3.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==LIB).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>(x.startsWith(P)||/^gk-\d/.test(x))&&x!==V&&x!==LIB).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
   if(u.hostname==="unpkg.com"){e.respondWith(caches.open(LIB).then(c=>c.match(e.request).then(h=>h||fetch(e.request).then(r=>{if(r.ok||r.type==="opaque")c.put(e.request,r.clone());return r}))));return} // 1.61: Karten-Bibliotheken fest (Version im Pfad)
