@@ -1,18 +1,18 @@
 {
- "stand": "2026-12-16T04:26:10Z",
+ "stand": "2026-12-16T17:24:52Z",
  "strecke_km": 41.8,
  "puffer_m": 500,
  "umfeld_m": 5000,
  "polizei_tage": 3,
  "autobahn": {
   "ok": true,
-  "strecken": 105,
+  "strecken": 106,
   "fehler": 0,
   "treffer": [],
   "umfeld": [],
   "umfeld_gesamt": 0
  },
- "osm_ok": true,
+ "osm_ok": false,
  "orte": [
   "Baumgarten",
   "Birkhorst",
@@ -74,6 +74,6 @@
    ]
   }
  ],
- "polizei_andere": 5,
+ "polizei_andere": 6,
  "polizei_ok": true
 }
