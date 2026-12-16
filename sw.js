@@ -1,5 +1,5 @@
 // Service Worker: App-Hülle aus dem Cache, Daten immer frisch aus dem Netz
-const P="glatt-kieker-",V=P+"1.82-c2",LIB="gk-lib-1",SHELL=["./","index.html","engine.js","bahn.js","blitzer.js","verkehr.js","manifest.webmanifest","icon-192.png","models/auto.glb","models/tesla-m3.png"];
+const P="glatt-kieker-",V=P+"1.83",LIB="gk-lib-1",SHELL=["./","index.html","engine.js","bahn.js","blitzer.js","verkehr.js","manifest.webmanifest","icon-192.png","models/auto.glb","models/tesla-m3.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>(x.startsWith(P)||/^gk-\d/.test(x))&&x!==V&&x!==LIB).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{

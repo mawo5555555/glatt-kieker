@@ -1,5 +1,11 @@
 # Änderungen
 
+## Version 1.83 – 16.12.2026
+- Wasserfilm-Modell, Lernschleife begrenzt (Korrektur nach Opus-Prüfung der Fable-Befunde G1–G3).
+- Wasserfilm: Die Fahrbahn bleibt nach Regen/Schnee eine Zeit lang als nass gemerkt („nass-Gedächtnis“), damit Nässe auf gefrierender Fahrbahn nicht übersehen wird.
+- Lernschleife begrenzt: Der Lernwert aus den Rückmeldungen macht nur Gelb (Reif, Nässe ohne Frost unter −1 °C) zurückhaltender, Rot bleibt unverändert. Regen auf gefrorener Fahrbahn kann dadurch nicht mehr grün werden.
+- Weniger Wetterabrufe beim Kaltstart (9 → 6) und klare Meldung bei Abruflimit (Minuten-, Stunden-, Tageslimit); bei Ausfall wird der letzte Wetterstand mit Alter angezeigt. Einstellungen und gespeicherte Daten bleiben erhalten.
+
 ## Version 1.82 – 15.12.2026
 - Neu: Karte „Unfälle und Sperrungen auf deiner Strecke“ unter der Kontrollen-Karte, reine Vorab-Anzeige wie eine Verkehrsmeldung im Radio. Zeigt je Meldung Typ (Unfall, Stau, Sperrung, Baustelle), Straße/Ort, Zeitraum und Quelle mit Link; „Keine Meldungen“, wenn nichts vorliegt; Datenalter und „veraltet“-Markierung (älter als 12 Std.).
 - Quellen: Autobahn-API der Autobahn GmbH (Warnungen, Sperrungen, Baustellen; Korridor 500 m um die Strecke, zusätzlich „in der Nähe“ bis 5 km, z. B. Ausweichstrecken) und Polizei-Brandenburg-RSS (Oberhavel, Ostprignitz-Ruppin; nur Titel, Datum, Link; Stichworte Unfall/Sperrung/Stau, letzte 3 Tage, nur Orte und Straßen an der Strecke, Abgleich mit OpenStreetMap). Daten holt alle 3 Std. eine GitHub-Action (blitzer/verkehr_vorab.py).

@@ -1,13 +1,13 @@
 /* Glätte-Kieker Rechenkern: von App (index.html) und Server (tools/build_worker.py) gemeinsam genutzt. */
 /* Gemeinsamer Zustand (App setzt ihn, Server-Build ersetzt ihn durch eigene Stubs). ls/gkLog stellt die App bereit. */
 var CAL=null,cache={};
-var VARS=["temperature_2m","dew_point_2m","soil_temperature_0cm","relative_humidity_2m","precipitation","rain","snowfall","weather_code","cloud_cover","wind_speed_10m","visibility","is_day"];
+var VARS=["temperature_2m","dew_point_2m","soil_temperature_0cm","relative_humidity_2m","precipitation","rain","snowfall","weather_code","cloud_cover","wind_speed_10m","visibility","is_day","snow_depth"];
 function hav(a,b){var R=6371000,p1=a[1]*Math.PI/180,p2=b[1]*Math.PI/180,dp=p2-p1,dl=(b[0]-a[0])*Math.PI/180;
   var x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
 function berlinParts(){var p=new Date().toLocaleString("sv-SE",{timeZone:"Europe/Berlin"});return {key:p.slice(0,13).replace(" ","T")+":00",h:+p.slice(11,13)}}
 function fetchJson(url,ms){
   var c=new AbortController(),to=setTimeout(function(){c.abort()},ms||25000),t0=Date.now(),h=String(url).split("/")[2]||url;
-  return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).catch(function(e){clearTimeout(to);gkLog("Netz",h+": "+(e&&e.name==="AbortError"?"Zeitüberschreitung nach "+Math.round((Date.now()-t0)/1000)+" s":(e&&e.message||e)));throw e});
+  return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(to);if(!r.ok)return r.text().then(function(tx){var er=new Error("HTTP "+r.status),rs="";try{rs=JSON.parse(tx).reason||""}catch(e){}er.status=r.status;er.reason=rs;throw er},function(){var er=new Error("HTTP "+r.status);er.status=r.status;throw er});return r.json()}).catch(function(e){clearTimeout(to);gkLog("Netz",h+": "+(e&&e.name==="AbortError"?"Zeitüberschreitung nach "+Math.round((Date.now()-t0)/1000)+" s":(e&&e.message||e)));throw e});
 }
 function route(a,b){
   var u="https://router.project-osrm.org/route/v1/driving/"+a.lon+","+a.lat+";"+b.lon+","+b.lat+"?overview=full&geometries=geojson&steps=false";
@@ -31,26 +31,34 @@ function split(coords,segM){
   if(cur.length>1){if(segs.length&&acc<segM/2){var l=segs[segs.length-1];l.pts=l.pts.concat(cur.slice(1));l.m+=acc}else segs.push({pts:cur,m:acc})}
   return segs;
 }
-function fetchWeather(cells){
+/* G1 (Opus-Pruefung 16.12.): gleiche Anfrage nur einmal gleichzeitig (App-Start rief compute() fuer dieselbe Strecke doppelt) */
+var _inf={};
+function once(key,fn){if(_inf[key])return _inf[key];var p=fn();_inf[key]=p;p.then(function(){delete _inf[key]},function(){delete _inf[key]});return p}
+function fetchWeather(cells,ck){
   var chunks=[];
   for(var i=0;i<cells.length;i+=40)chunks.push(cells.slice(i,i+40));
   return Promise.all(chunks.map(function(ch){
     var u="https://api.open-meteo.com/v1/forecast?latitude="+ch.map(function(c){return c.lat.toFixed(3)}).join(",")+
       "&longitude="+ch.map(function(c){return c.lon.toFixed(3)}).join(",")+"&hourly="+VARS.join(",")+
-      "&models=icon_d2,icon_eu&past_hours=6&forecast_hours=66&timezone=Europe%2FBerlin&wind_speed_unit=ms";
-    var u2="https://api.open-meteo.com/v1/forecast?latitude="+ch.map(function(c){return c.lat.toFixed(3)}).join(",")+
-      "&longitude="+ch.map(function(c){return c.lon.toFixed(3)}).join(",")+"&hourly=temperature_2m,dew_point_2m,precipitation"+
-      "&models=ecmwf_ifs025,gfs_seamless&past_hours=6&forecast_hours=66&timezone=Europe%2FBerlin";
-    var p2=fetchJson(u2,40000).catch(function(){gkLog("Info","Zusatzmodelle nicht verfügbar");return null});
+      "&models=icon_d2,icon_eu&past_hours=12&forecast_hours=66&timezone=Europe%2FBerlin&wind_speed_unit=ms";
+    /* G1: ECMWF/GFS rechnen im 0,25°-Raster (ca. 28 km) - Punkte auf 0,1° zusammenfassen und 60 Min. merken */
+    var uk=[],um={},cx=ch.map(function(c){var k=(Math.round(c.lat*10)/10).toFixed(1)+","+(Math.round(c.lon*10)/10).toFixed(1);if(!(k in um)){um[k]=uk.length;uk.push(k)}return um[k]});
+    var u2="https://api.open-meteo.com/v1/forecast?latitude="+uk.map(function(k){return k.split(",")[0]}).join(",")+
+      "&longitude="+uk.map(function(k){return k.split(",")[1]}).join(",")+"&hourly=temperature_2m,dew_point_2m,precipitation"+
+      "&models=ecmwf_ifs025,gfs_seamless&past_hours=12&forecast_hours=66&timezone=Europe%2FBerlin";
+    var xk="gk_x_"+uk.join(";"),xc=null;try{xc=JSON.parse(ls(xk)||"null")}catch(e){}
+    var p2=(xc&&Date.now()-xc.t<3600e3)?Promise.resolve(xc.r):fetchJson(u2,40000).then(function(r){try{ls(xk,JSON.stringify({t:Date.now(),r:r}))}catch(e){}return r}).catch(function(){gkLog("Info","Zusatzmodelle nicht verfügbar");return null});
     return Promise.all([fetchJson(u,40000),p2]).then(function(r){var d=Array.isArray(r[0])?r[0]:[r[0]],e=r[1]?(Array.isArray(r[1])?r[1]:[r[1]]):[];
-      d.forEach(function(x,i){var y=e[i];if(y&&y.hourly&&x.hourly)for(var k in y.hourly)if(k!=="time")x.hourly[k]=y.hourly[k]});return d});
+      d.forEach(function(x,i){var y=e[cx[i]];if(!y||!y.hourly||!x.hourly||!y.hourly.time)return;var o=x.hourly.time.indexOf(y.hourly.time[0]),n=x.hourly.time.length;
+        if(o<0)return;for(var k in y.hourly)if(k!=="time"){var a=new Array(n).fill(null);for(var q=0;q<y.hourly[k].length&&o+q<n;q++)a[o+q]=y.hourly[k][q];x.hourly[k]=a}});return d});
   })).then(function(parts){return [].concat.apply([],parts)});
 }
 function fetchWeatherC(cells,ck){
   var pk="gk_w_"+ck,pc=null;try{pc=JSON.parse(ls(pk)||"null")}catch(e){}
   if(pc&&pc.n===cells.length&&Date.now()-pc.t<600000)return Promise.resolve(pc.w);
-  return fetchWeather(cells).then(function(w){try{ls(pk,JSON.stringify({t:Date.now(),n:cells.length,w:w}))}catch(e){}return w}).catch(function(e){
-    if(pc&&pc.n===cells.length&&Date.now()-pc.t<6*3600e3){gkLog("Info","Wetter aus Zwischenspeicher");return pc.w}
+  return once("w_"+ck,function(){return fetchWeather(cells,ck)}).then(function(w){try{ls(pk,JSON.stringify({t:Date.now(),n:cells.length,w:w}))}catch(e){}return w}).catch(function(e){
+    /* G1: bei Limit (429) bis 12 h auf den letzten Stand zurueckgreifen; Alter fuer die Anzeige in w._age */
+    if(pc&&pc.n===cells.length&&Date.now()-pc.t<(e&&e.status===429?12:6)*3600e3){gkLog("Info","Wetter aus Zwischenspeicher ("+Math.round((Date.now()-pc.t)/60000)+" Min. alt)"+(e&&e.reason?": "+e.reason:""));pc.w._age=Date.now()-pc.t;return pc.w}
     throw e;
   });
 }
@@ -65,8 +73,8 @@ var EM={on:true,brDay:-0.5,brNight:-1.0,brClear:-0.7,foNight:0.6,foMorn:-0.5,rad
 /* 1.66: Lernschleife aus Nutzer-Rueckmeldungen (glatt / nicht glatt je Warnstufe). shift = Korrektur der Fahrbahntemperatur (°C):
    + = weniger warnen (viele Warnungen ohne Glaette), - = mehr warnen (Glaette bei Stufe 0 gemeldet). Erst ab 10 Rueckmeldungen, max ±0,6. */
 var FB={shift:0};
-function fbShift(c){var n1=c.g1+c.f1,s=0;if(n1>=10){var p=c.g1/n1;s=p<0.2?0.6:p<0.35?0.4:p<0.5?0.2:0}
-  var n0=c.g0+c.f0;if(c.g0>=2&&n0>=5&&c.g0/n0>0.15)s-=0.3;return Math.max(-0.6,Math.min(0.6,s))}
+function fbShift(c){var n1=c.g1+c.f1,s=0;if(n1>=10){var p=c.g1/n1;s=p<0.2?0.3:p<0.35?0.2:p<0.5?0.1:0}
+  var n0=c.g0+c.f0;if(c.g0>=2&&n0>=5&&c.g0/n0>0.15)s-=0.3;return Math.max(-0.6,Math.min(0.3,s))}
 var _MEM=null,MEMS=["_icon_d2","_icon_eu","_ecmwf_ifs025","_gfs_seamless"];
 function gI(h,k,i,def){
   var a=h[k+"_icon_d2"],v=a?a[i]:null;
@@ -125,8 +133,30 @@ function rate(h,i,f){
   if(/^Wettermodelle uneinig/.test(b[1]))b[1]="Glätte "+(p>=60?"wahrscheinlich":"möglich")+" ("+p+" %): "+b[1].replace(/^Wettermodelle uneinig \(bis ([0-9.]+) °C Unterschied\), mindestens zwei Modelle sagen Frost/,"bis $1 °C Unterschied zwischen den Modellen, mindestens zwei sagen Frost");
   return b;
 }
+/* G2 (Opus-Pruefung 16.12.): Wasserfilm auf der Fahrbahn der letzten WM.h Stunden.
+   Zufluss: Niederschlag, Kondensation (Tau/Reif, Dalton), Nebel, Schmelzwasser bei liegendem Schnee.
+   Abfluss: Verdunstung nach Dalton E=(0,13+0,14*u)*(es(Fahrbahn)-e(Taupunkt))/24 mm/h, tagsueber Sonne extra.
+   Faustwerte (max, wet, fog, sun, melt) UNBESTAETIGT, ueber Nachrechnung/Kontrollschleife nachstellen. */
+var WM={on:true,h:12,max:1.0,wet:0.05,fz:-0.3,fog:0.02,sun:0.05,melt:0.3};
+function esat(T){return T>=0?6.112*Math.exp(17.62*T/(243.12+T)):6.112*Math.exp(22.46*T/(272.62+T))}
+function surfT(h,i,f){var t=g(h,"temperature_2m",i,5);return g(h,"soil_temperature_0cm",i,t)+(t-gI(h,"temperature_2m",i,t))*0.7+surfAdj(h,i,f)}
+function wetMem(h,i,f){
+  var W=0,src="",j,s,td,u,p,ev;
+  for(j=Math.max(0,i-WM.h);j<i;j++){
+    s=surfT(h,j,f);td=g(h,"dew_point_2m",j,s-3);u=g(h,"wind_speed_10m",j,3);p=g(h,"precipitation",j,0);
+    if(p>=0.1){W+=p;src="Regen"}
+    if(g(h,"visibility",j,20000)<1000&&g(h,"relative_humidity_2m",j,70)>=97){W+=WM.fog;if(!src)src="Nebel"}
+    if(g(h,"snow_depth",j,0)>=0.01&&s>0.5&&g(h,"temperature_2m",j,0)>0.5&&W<WM.melt){W=WM.melt;src="Schmelzwasser"}
+    ev=(0.13+0.14*u)*(esat(s)-esat(td))/24;
+    if(ev<0&&!src)src="Tau";
+    if(ev>0&&g(h,"is_day",j,0)&&g(h,"cloud_cover",j,100)<50)ev+=WM.sun;
+    W=Math.max(0,Math.min(WM.max,W-ev));if(W===0)src="";
+  }
+  return {w:W,src:src};
+}
 function rateCore(h,i,f){
-  var t=g(h,"temperature_2m",i,5),td=g(h,"dew_point_2m",i,t-3),surf=g(h,"soil_temperature_0cm",i,t)+(t-gI(h,"temperature_2m",i,t))*0.7+surfAdj(h,i,f)+FB.shift,
+  var t=g(h,"temperature_2m",i,5),td=g(h,"dew_point_2m",i,t-3),s0=g(h,"soil_temperature_0cm",i,t)+(t-gI(h,"temperature_2m",i,t))*0.7+surfAdj(h,i,f),
+      surfR=s0+Math.min(0,FB.shift),surf=s0+Math.max(-0.6,Math.min(0.3,FB.shift)),
       rh=g(h,"relative_humidity_2m",i,70),code=g(h,"weather_code",i,0),rain=g(h,"rain",i,0),snow=g(h,"snowfall",i,0),
       cloud=g(h,"cloud_cover",i,100),wind=g(h,"wind_speed_10m",i,5),vis=g(h,"visibility",i,20000),day=g(h,"is_day",i,1);
   var pr=0,s12=0,j;
@@ -135,9 +165,11 @@ function rateCore(h,i,f){
   var best=[0,"Unauffällig. Fahrbahn ca. "+surf.toFixed(1)+" °C, Luft "+t.toFixed(1)+" °C."];
   var hint="";
   function up(s,txt){if(s>best[0])best=[s,txt]}
-  if([56,57,66,67].indexOf(code)>=0||(rain>0&&surf<=0))up(2,"Gefrierender Regen möglich (Fahrbahn "+surf.toFixed(1)+" °C bei Regen): Glatteisgefahr.");
+  if([56,57,66,67].indexOf(code)>=0||(rain>0&&surfR<=0))up(2,"Gefrierender Regen möglich (Fahrbahn "+surfR.toFixed(1)+" °C bei Regen): Glatteisgefahr.");
   /* 1.76: nass nur bei echtem Niederschlag oder Nebelnaesse bei Fahrbahn <= -1 °C (vorher reichte Luftfeuchte >= 95 %) */
-  if(surf<=0&&(pr>=0.1||(rh>=97&&vis<1000&&surf<=-1)))up((surf<=-1&&pr>=0.1)?2:1,"Fahrbahn "+surf.toFixed(1)+" °C und nass: überfrierende Nässe möglich.");
+  if(surfR<=-1&&pr>=0.1)up(2,"Fahrbahn "+surfR.toFixed(1)+" °C und nass: überfrierende Nässe möglich.");
+  else if(surf<=0&&(pr>=0.1||(rh>=97&&vis<1000&&surf<=-1)))up(1,"Fahrbahn "+surf.toFixed(1)+" °C und nass: überfrierende Nässe möglich.");
+  if(WM.on&&surf<=WM.fz&&pr<0.1){var wm=wetMem(h,i,f);if(wm.w>=WM.wet)up(1,"Fahrbahn "+surf.toFixed(1)+" °C, noch nass ("+wm.src+", ca. "+wm.w.toFixed(2)+" mm Wasserfilm): überfrierende Nässe möglich.")}
   if(surf<=0&&surf<td&&wind<=5)up(1,"Fahrbahn "+surf.toFixed(1)+" °C unter Taupunkt "+td.toFixed(1)+" °C: Reifglätte möglich.");
   if(snow>0&&surf<=1)up(1,"Schneefall bei Fahrbahn "+surf.toFixed(1)+" °C: Schneeglätte möglich.");
   if(s12>=5)up(2,"Starker Schneefall ("+s12.toFixed(0)+" cm in 12 h): Schneeglätte.");
@@ -186,6 +218,11 @@ function osmFrac(segs,ck){
     var f=osmFracCalc(segs,r.elements);try{ls(key,JSON.stringify({t:Date.now(),n:segs.length,f:f}))}catch(e){}return f});
 }
 /* ---- 15-Minuten-Werte ICON-D2 (naechste 6 h) ---- */
+function fetchM15C(cells,ck){
+  var k="gk_m15_"+ck,c=null;try{c=JSON.parse(ls(k)||"null")}catch(e){}
+  if(c&&c.n===cells.length&&Date.now()-c.t<600000)return Promise.resolve(c.m);
+  return once("m_"+ck,function(){return fetchM15(cells)}).then(function(m){try{ls(k,JSON.stringify({t:Date.now(),n:cells.length,m:m}))}catch(e){}return m});
+}
 function fetchM15(cells){
   var chunks=[];for(var i=0;i<cells.length;i+=40)chunks.push(cells.slice(i,i+40));
   return Promise.all(chunks.map(function(ch){
@@ -246,7 +283,10 @@ function applySat(d,sat,nowMs){
   return n;
 }
 function probAt(d,k){var p=null;d.segs.forEach(function(s){if(s.pp&&s.pp[k]!=null&&s.lv[k]>=1&&(p==null||s.pp[k]>p))p=s.pp[k]});return p}
-function compute(rt,stage){
+function compute(rt,stage){var ck=rt.from.lat+","+rt.from.lon+">"+rt.to.lat+","+rt.to.lon,c=cache[ck];
+  if(c&&Date.now()-c.t<1800000)return Promise.resolve(c.d);
+  return once("c_"+ck,function(){return computeRaw(rt,stage)})}
+function computeRaw(rt,stage){
   var A=rt.from,B=rt.to,ck=A.lat+","+A.lon+">"+B.lat+","+B.lon,c=cache[ck];
   if(c&&Date.now()-c.t<1800000)return Promise.resolve(c.d);
   return route(A,B).then(function(R){
@@ -260,7 +300,7 @@ function compute(rt,stage){
     });
     var osmP=EM.on?osmFrac(segs,ck).catch(function(){gkLog("Info","OSM (Brücken/Wald) nicht verfügbar");return null}):Promise.resolve(null);
     var osmT=Promise.race([osmP,new Promise(function(r){setTimeout(function(){r(null)},12000)})]);
-    var m15P=EM.on?fetchM15(cells).catch(function(){return null}):Promise.resolve(null);
+    var m15P=EM.on?fetchM15C(cells,ck).catch(function(){return null}):Promise.resolve(null);
     return Promise.all([fetchWeatherC(cells,ck),osmT,m15P]).then(function(rr){
       var w=rr[0],of=rr[1];
       if(of&&of.length===segs.length)segs.forEach(function(s,i){s.br=of[i][0];s.fo=of[i][1]});
