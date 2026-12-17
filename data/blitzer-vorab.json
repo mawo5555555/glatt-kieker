@@ -1,9 +1,9 @@
 {
- "stand": "2026-12-16T14:32:59Z",
+ "stand": "2026-12-17T10:00:03Z",
  "strecke_km": 41.8,
  "puffer_m": 300,
  "osm": {
-  "ok": true,
+  "ok": false,
   "datenstand": "2026-12-16T14:32:09Z",
   "treffer": [
    {
@@ -19,6 +19,13 @@
    }
   ]
  },
- "polizei": [],
+ "polizei": [
+  {
+   "titel": "Lkw umgekippt (Vielitz)",
+   "link": "https://polizei.brandenburg.de/pressemeldung/lkw-umgekippt/5717645",
+   "datum": "2026-12-17",
+   "kreis": "Ostprignitz-Ruppin"
+  }
+ ],
  "polizei_ok": true
 }
