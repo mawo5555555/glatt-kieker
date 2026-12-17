@@ -1,18 +1,18 @@
 {
- "stand": "2026-12-17T06:08:24Z",
+ "stand": "2026-12-17T13:27:44Z",
  "strecke_km": 41.8,
  "puffer_m": 500,
  "umfeld_m": 5000,
  "polizei_tage": 3,
  "autobahn": {
   "ok": true,
-  "strecken": 106,
+  "strecken": 108,
   "fehler": 0,
   "treffer": [],
   "umfeld": [],
   "umfeld_gesamt": 0
  },
- "osm_ok": true,
+ "osm_ok": false,
  "orte": [
   "Baumgarten",
   "Birkhorst",
@@ -61,7 +61,30 @@
   "L22",
   "L222"
  ],
- "polizei": [],
- "polizei_andere": 3,
+ "polizei": [
+  {
+   "titel": "Fußgänger angefahren (Oranienburg)",
+   "link": "https://polizei.brandenburg.de/pressemeldung/fussgaenger-angefahren/5717649",
+   "datum": "2026-12-17",
+   "zeit": "2026-12-17T09:16:00Z",
+   "kreis": "Oberhavel",
+   "ort": "Oranienburg",
+   "nahe": [
+    "Oranienburg"
+   ]
+  },
+  {
+   "titel": "Sturz nach Zusammenstoß (Oranienburg)",
+   "link": "https://polizei.brandenburg.de/pressemeldung/sturz-nach-zusammenstoss/5717648",
+   "datum": "2026-12-17",
+   "zeit": "2026-12-17T09:16:00Z",
+   "kreis": "Oberhavel",
+   "ort": "Oranienburg",
+   "nahe": [
+    "Oranienburg"
+   ]
+  }
+ ],
+ "polizei_andere": 5,
  "polizei_ok": true
 }
