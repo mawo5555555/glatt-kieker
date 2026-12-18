@@ -1,12 +1,12 @@
 {
- "stand": "2026-12-18T09:50:30Z",
+ "stand": "2026-12-18T17:45:24Z",
  "strecke_km": 41.8,
  "puffer_m": 500,
  "umfeld_m": 5000,
  "polizei_tage": 3,
  "autobahn": {
   "ok": true,
-  "strecken": 104,
+  "strecken": 102,
   "fehler": 0,
   "treffer": [],
   "umfeld": [],
@@ -85,6 +85,6 @@
    ]
   }
  ],
- "polizei_andere": 3,
+ "polizei_andere": 5,
  "polizei_ok": true
 }
