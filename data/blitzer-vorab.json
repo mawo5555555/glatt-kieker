@@ -1,0 +1,31 @@
+{
+ "stand": "2026-12-20T13:46:10Z",
+ "strecke_km": 41.8,
+ "puffer_m": 300,
+ "osm": {
+  "ok": true,
+  "datenstand": "2026-05-31T22:37:44Z",
+  "treffer": [
+   {
+    "id": 8348187094,
+    "lat": 52.8096,
+    "lon": 13.22497,
+    "km": 34.4,
+    "abstand_m": 0,
+    "ort": "Nassenheide",
+    "limit": null,
+    "richtung": null,
+    "name": null
+   }
+  ]
+ },
+ "polizei": [
+  {
+   "titel": "Lkw umgekippt (Vielitz)",
+   "link": "https://polizei.brandenburg.de/pressemeldung/lkw-umgekippt/5717645",
+   "datum": "2026-12-17",
+   "kreis": "Ostprignitz-Ruppin"
+  }
+ ],
+ "polizei_ok": true
+}
