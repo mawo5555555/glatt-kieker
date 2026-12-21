@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-21T00:31:05Z",
+ "stand": "2026-12-21T08:12:17Z",
  "strecke_km": 41.8,
  "puffer_m": 500,
  "umfeld_m": 5000,
@@ -12,7 +12,7 @@
   "umfeld": [],
   "umfeld_gesamt": 0
  },
- "osm_ok": false,
+ "osm_ok": true,
  "polizei": [],
  "polizei_andere": 2,
  "polizei_ok": true
