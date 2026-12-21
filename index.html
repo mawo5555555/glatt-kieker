@@ -1611,32 +1611,33 @@ $("radarBtn").addEventListener("click",function(){setTimeout(nmRadar,0)});
 window.addEventListener("resize",function(){if(NM.map&&NM.ready&&!NM.userMoved&&!(nmDriving()&&NM.follow))nmOverview(false)});
 })();
 </script>
-<!--upd-start--><script>/* update-hinweis v1 – gemeinsamer Baustein: "Neue Version verfügbar – Neu laden".
+<!--upd-start--><script>/* update-hinweis v2 – gemeinsamer Baustein: "Neue Version verfügbar – Neu laden".
    Quelle: ~/Downloads/claude/vorlagen/update-hinweis.js. In jede Web-App inline einbauen (kurz vor </body>), nicht ändern.
    Mit Service Worker: erkennt neuen Worker (updatefound / waiting / controllerchange), prüft beim Start, beim Zurückkehren
    in die App und alle 20 min aktiv auf Updates. Ohne eigenen Service Worker oder hinter dem Passwort-Gate: window.UPD_URL = 'index.html'
-   (vorher setzen; bei Gate zusätzlich window.UPD_SOFT = 1) → Seite wird mit no-store abgeglichen. Knopf "Neu laden" aktiviert den neuen Worker; klappt das nicht, werden Worker + Datei-Caches
-   gelöscht und neu geladen. Spielstände (localStorage/IndexedDB) bleiben unberührt. */
+   (vorher setzen; bei Gate zusätzlich window.UPD_SOFT = 1) → Seite wird mit no-store abgeglichen. Knopf "Neu laden" aktiviert den neuen Worker und lädt neu; fremde Apps derselben Adresse bleiben unberührt. Spielstände (localStorage/IndexedDB) bleiben unberührt. */
 (function () {
   if (window.__updHinweis || !/^https?:/.test(location.protocol)) return;
   window.__updHinweis = 1;
   var sw = navigator.serviceWorker, hadCtrl = !!(sw && sw.controller), reg = null, shown = false, reloading = false, last = 0;
 
+  /* Nur die eigene App anfassen: unter einer Adresse (github.io, Home Assistant) liegen mehrere Apps –
+     deren Service Worker und Offline-Speicher bleiben unberührt. */
   function neuLaden() {
     if (reloading) return; reloading = true;
-    if (window.UPD_SOFT) { location.reload(); return; }
-    var los = function () { location.reload(); };
-    var hart = function () {
-      var p = [];
-      if (sw && sw.getRegistrations) p.push(sw.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-      if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
-      Promise.all(p).then(los, los);
+    var fertig = false, los = function () { if (!fertig) { fertig = true; location.reload(); } };
+    var frisch = function () { /* Seite am Browser-Speicher vorbei holen (Home Assistant cacht 31 Tage) */
+      setTimeout(los, 4000);
+      fetch(location.href, { cache: 'reload' }).then(los, los);
     };
-    if (reg && reg.waiting) {
-      sw.addEventListener('controllerchange', los);
-      try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); reg.waiting.postMessage('skipWaiting'); } catch (e) {}
-      setTimeout(hart, 2500);
-    } else hart();
+    if (window.UPD_SOFT || !(reg && reg.waiting)) { frisch(); return; }
+    sw.addEventListener('controllerchange', los);
+    try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); reg.waiting.postMessage('skipWaiting'); } catch (e) {}
+    setTimeout(function () {
+      if (fertig) return;
+      var eigen = new URL(reg.scope).pathname !== '/' || location.pathname.split('/').length === 2;
+      if (eigen) reg.unregister().then(frisch, frisch); else frisch();
+    }, 2500);
   }
 
   function banner() {
