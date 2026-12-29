@@ -34,6 +34,13 @@ function split(coords,segM){
 /* G1 (Opus-Pruefung 16.12.): gleiche Anfrage nur einmal gleichzeitig (App-Start rief compute() fuer dieselbe Strecke doppelt) */
 var _inf={};
 function once(key,fn){if(_inf[key])return _inf[key];var p=fn();_inf[key]=p;p.then(function(){delete _inf[key]},function(){delete _inf[key]});return p}
+/* 1.85: ICON liefert bei Open-Meteo keine Sichtweite (Felder leer) - sie kommt aus best_match. Alles Uebrige von best_match wird verworfen,
+   damit die Temperatur-Mischung unveraendert bleibt. Mehrfachaufruf (Cache) ist unschaedlich. */
+function pickVis(y){
+  var v=y.visibility_best_match;if(v&&v.some(function(x){return x!=null}))y.visibility=v;
+  for(var k in y)if(/_best_match$/.test(k)||/^visibility_/.test(k))delete y[k];
+  return y;
+}
 function fetchWeather(cells,ck){
   var chunks=[];
   for(var i=0;i<cells.length;i+=40)chunks.push(cells.slice(i,i+40));
@@ -44,13 +51,13 @@ function fetchWeather(cells,ck){
     /* G1: ECMWF/GFS rechnen im 0,25°-Raster (ca. 28 km) - Punkte auf 0,1° zusammenfassen und 60 Min. merken */
     var uk=[],um={},cx=ch.map(function(c){var k=(Math.round(c.lat*10)/10).toFixed(1)+","+(Math.round(c.lon*10)/10).toFixed(1);if(!(k in um)){um[k]=uk.length;uk.push(k)}return um[k]});
     var u2="https://api.open-meteo.com/v1/forecast?latitude="+uk.map(function(k){return k.split(",")[0]}).join(",")+
-      "&longitude="+uk.map(function(k){return k.split(",")[1]}).join(",")+"&hourly=temperature_2m,dew_point_2m,precipitation"+
-      "&models=ecmwf_ifs025,gfs_seamless&past_hours=12&forecast_hours=66&timezone=Europe%2FBerlin";
-    var xk="gk_x_"+uk.join(";"),xc=null;try{xc=JSON.parse(ls(xk)||"null")}catch(e){}
+      "&longitude="+uk.map(function(k){return k.split(",")[1]}).join(",")+"&hourly=temperature_2m,dew_point_2m,precipitation,visibility"+
+      "&models=ecmwf_ifs025,gfs_seamless,best_match&past_hours=12&forecast_hours=66&timezone=Europe%2FBerlin";
+    var xk="gk_x2_"+uk.join(";"),xc=null;try{xc=JSON.parse(ls(xk)||"null")}catch(e){}
     var p2=(xc&&Date.now()-xc.t<3600e3)?Promise.resolve(xc.r):fetchJson(u2,40000).then(function(r){try{ls(xk,JSON.stringify({t:Date.now(),r:r}))}catch(e){}return r}).catch(function(){gkLog("Info","Zusatzmodelle nicht verfügbar");return null});
     return Promise.all([fetchJson(u,40000),p2]).then(function(r){var d=Array.isArray(r[0])?r[0]:[r[0]],e=r[1]?(Array.isArray(r[1])?r[1]:[r[1]]):[];
       d.forEach(function(x,i){var y=e[cx[i]];if(!y||!y.hourly||!x.hourly||!y.hourly.time)return;var o=x.hourly.time.indexOf(y.hourly.time[0]),n=x.hourly.time.length;
-        if(o<0)return;for(var k in y.hourly)if(k!=="time"){var a=new Array(n).fill(null);for(var q=0;q<y.hourly[k].length&&o+q<n;q++)a[o+q]=y.hourly[k][q];x.hourly[k]=a}});return d});
+        if(o<0)return;pickVis(y.hourly);for(var k in y.hourly)if(k!=="time"){var a=new Array(n).fill(null);for(var q=0;q<y.hourly[k].length&&o+q<n;q++)a[o+q]=y.hourly[k][q];x.hourly[k]=a}});return d});
   })).then(function(parts){return [].concat.apply([],parts)});
 }
 function fetchWeatherC(cells,ck){

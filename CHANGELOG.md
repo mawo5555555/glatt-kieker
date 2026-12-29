@@ -1,5 +1,8 @@
 # Änderungen
 
+## Version 1.85 – 29.12.2026
+- Nebel-Erkennung repariert: Der Wetterdienst liefert für die ICON-Modelle keine Sichtweite, die App rechnete deshalb immer mit 20 km. Die Sichtweite kommt jetzt aus einer anderen Quelle desselben Dienstes. Nebel-Hinweis und Gelb bei gefrierendem Nebel funktionieren damit, Rot bleibt unverändert. Einstellungen und gespeicherte Daten bleiben erhalten.
+
 ## Version 1.84 – 20.12.2026
 - Datenschutz: Der genaue Streckenverlauf liegt nicht mehr im öffentlichen Ordner der App. Die Kontroll- und Unfallmeldungen funktionieren wie bisher.
 
