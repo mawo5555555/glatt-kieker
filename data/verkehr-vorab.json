@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-29T07:23:44Z",
+ "stand": "2026-12-29T17:24:33Z",
  "strecke_km": 41.8,
  "puffer_m": 500,
  "umfeld_m": 5000,
@@ -12,8 +12,20 @@
   "umfeld": [],
   "umfeld_gesamt": 0
  },
- "osm_ok": false,
- "polizei": [],
+ "osm_ok": true,
+ "polizei": [
+  {
+   "titel": "Zusammenstoß mit geparktem Pkw (Oranienburg)",
+   "link": "https://polizei.brandenburg.de/pressemeldung/zusammenstoss-mit-geparktem-pkw-/5718025",
+   "datum": "2026-12-28",
+   "zeit": "2026-12-28T08:20:00Z",
+   "kreis": "Oberhavel",
+   "ort": "Oranienburg",
+   "nahe": [
+    "Oranienburg"
+   ]
+  }
+ ],
  "polizei_andere": 0,
  "polizei_ok": true
 }
